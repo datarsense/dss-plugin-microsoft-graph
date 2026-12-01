@@ -26,7 +26,7 @@ Retrieves device compliance setting states from Microsoft Intune, aggregated acr
 
 **Key Features:**
 - Aggregates compliance setting states from all compliance policies
-- Includes device, user, and compliance state information
+- Includes device, user, apps, and compliance state information
 - Optional filtering by compliance policy summary IDs
 - Support for OData $select parameter to customize output fields
 - Automatic pagination for large result sets
