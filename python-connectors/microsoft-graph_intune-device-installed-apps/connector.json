@@ -1,0 +1,30 @@
+{
+    "meta": {
+        "label": "List Intune device installed apps",
+        "description": "Retrieve detected Intune applications and the managed devices and users associated with them",
+        "icon": "fas fa-laptop"
+    },
+    "readable": true,
+    "writable": false,
+    "supportAppend": false,
+    "params": [
+        {
+            "name": "output_format",
+            "label": "Output format",
+            "type": "SELECT",
+            "selectChoices": [
+                {
+                    "value": "table",
+                    "label": "Normalized table"
+                },
+                {
+                    "value": "json",
+                    "label": "JSON"
+                }
+            ],
+            "mandatory": true,
+            "defaultValue": "table",
+            "description": "Return one row per app-device association, either as normalized columns or as a JSON record"
+        }
+    ]
+}

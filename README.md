@@ -26,7 +26,7 @@ Retrieves device compliance setting states from Microsoft Intune, aggregated acr
 
 **Key Features:**
 - Aggregates compliance setting states from all compliance policies
-- Includes device, user, and compliance state information
+- Includes device, user, apps, and compliance state information
 - Optional filtering by compliance policy summary IDs
 - Support for OData $select parameter to customize output fields
 - Automatic pagination for large result sets
@@ -38,6 +38,11 @@ For detailed usage instructions, see [Intune Device Compliance Setting States Co
 Retrieves the current device run states for a specified Microsoft Intune device health script, including detection, remediation, script output, and expanded managed-device information.
 
 For detailed usage instructions, see [Intune Device Health Script Device Run States Connector Documentation](./python-connectors/microsoft-graph_intune-deviceHealthScripts-deviceRunStates/README.md).
+
+### Intune Device Installed Apps
+Retrieves applications detected by Intune and the managed devices and associated users on which they were detected. Supports normalized table and JSON output.
+
+For detailed usage instructions, see [Intune Device Installed Apps Connector Documentation](./python-connectors/microsoft-graph_intune-device-installed-apps/README.md).
 
 ### List Entra ID Users
 Retrieves a comprehensive list of users from Microsoft Entra ID with detailed user information including contact details, account status, sign-in activity, and more. Can be used for user auditing, access reviews, and user management workflows.

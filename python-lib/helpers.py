@@ -1,6 +1,8 @@
 import logging
+import json
 import requests
 import time
+from urllib.parse import quote
 
 from kiota_authentication_azure.azure_identity_authentication_provider import AzureIdentityAuthenticationProvider
 from msgraph_beta import GraphServiceClient
@@ -669,6 +671,85 @@ def countIntuneDeviceComplianceSettingStates(access_token, summary_ids=None, que
     except Exception as e:
         logger.error(f"Error counting device compliance setting states: {e}")
         raise RuntimeError(f"Failed to count device compliance setting states: {e}") from e
+
+
+def listIntuneDetectedAppInstallations(access_token, output_format="table", records_limit=-1):
+    """
+    Retrieve detected Intune applications and the managed devices associated with each app.
+
+    The record limit applies to application-device associations, not to the app list.
+    """
+    if output_format not in ("table", "json"):
+        raise ValueError("output_format must be 'table' or 'json'")
+    if records_limit == 0:
+        return []
+
+    app_query_params = None if output_format == "json" else {
+        "$select": "id,displayName,version,publisher,sizeInByte,deviceCount,platform"
+    }
+    device_query_params = None if output_format == "json" else {
+        "$select": "id,deviceName,userId,userPrincipalName,operatingSystem,osVersion,lastSyncDateTime"
+    }
+
+    apps = queryGenericGraphAPI(
+        access_token=access_token,
+        api_endpoint="/deviceManagement/detectedApps",
+        api_version="v1.0",
+        query_params=app_query_params,
+        pagination_enabled=True
+    )
+
+    results = []
+    for app in apps:
+        if records_limit > 0 and len(results) >= records_limit:
+            break
+
+        app_id = app.get("id")
+        if not app_id:
+            raise RuntimeError("Microsoft Graph returned a detected app without an id")
+
+        remaining_limit = records_limit - len(results) if records_limit > 0 else -1
+        devices = queryGenericGraphAPI(
+            access_token=access_token,
+            api_endpoint="/deviceManagement/detectedApps/{}/managedDevices".format(
+                quote(str(app_id), safe="")
+            ),
+            api_version="v1.0",
+            query_params=device_query_params,
+            pagination_enabled=True,
+            records_limit=remaining_limit
+        )
+
+        for device in devices:
+            if output_format == "json":
+                results.append({
+                    "record_json": json.dumps(
+                        {"app": app, "device": device},
+                        ensure_ascii=False,
+                        sort_keys=True
+                    )
+                })
+            else:
+                results.append({
+                    "device_id": device.get("id"),
+                    "device_name": device.get("deviceName"),
+                    "user_id": device.get("userId"),
+                    "user_principal_name": device.get("userPrincipalName"),
+                    "operating_system": device.get("operatingSystem"),
+                    "os_version": device.get("osVersion"),
+                    "last_sync_datetime": device.get("lastSyncDateTime"),
+                    "app_id": app_id,
+                    "app_name": app.get("displayName"),
+                    "app_version": app.get("version"),
+                    "app_publisher": app.get("publisher"),
+                    "app_platform": app.get("platform"),
+                    "app_device_count": app.get("deviceCount")
+                })
+
+            if records_limit > 0 and len(results) >= records_limit:
+                break
+
+    return results
 
 
 def listIntuneDeviceHealthScriptDeviceRunStates(access_token, deviceHealthScriptId, query_select=None, 
